@@ -78,6 +78,7 @@ class Scheduler(SchedulerIOMixin):
         if last_data is None:
             return
         batch, (_, next_tokens_cpu, copy_done) = last_data[0].batch, last_data[1]
+        # wait for the copy to complete
         copy_done.synchronize()
         reply: List[DetokenizeMsg] = []
 
@@ -254,6 +255,7 @@ class Scheduler(SchedulerIOMixin):
         return ongoing_data
 
     def normal_loop(self) -> None:
+        # 没有可执行的请求，则阻塞等待
         blocking = not (self.prefill_manager.runnable or self.decode_manager.runnable)
         for msg in self.receive_msg(blocking=blocking):
             self._process_one_msg(msg)

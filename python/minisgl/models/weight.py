@@ -75,6 +75,13 @@ def _merge_state_dict(state_dict: Dict[str, torch.Tensor]) -> Dict[str, torch.Te
     return filtered_state_dict
 
 
+# HuggingFace 权重（完整，分开）
+#    ↓
+# [如果 TP > 1] 按 TP 分片（仍然是分开的，但每个 rank 只有一部分）
+#    ↓
+# 移到 GPU
+#     ↓
+# 合并（q_proj + k_proj + v_proj -> qkv_proj）
 def load_hf_weight(model_path: str, device: torch.device) -> Dict[str, torch.Tensor]:
     if os.path.isdir(model_path):
         hf_folder = model_path

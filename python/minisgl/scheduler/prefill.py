@@ -38,7 +38,7 @@ class PrefillAdder:
     def _try_allocate_one(self, req: PendingReq) -> Tuple[BaseCacheHandle, int] | None:
         if self.table_manager.available_size == 0:
             return None
-
+        # 匹配缓存
         handle, match_indices = self.cache_manager.match_req(req)
         cached_len = handle.cached_len
         # TODO: better estimate policy
